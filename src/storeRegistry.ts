@@ -1,4 +1,4 @@
-import type { RateLimitStore } from './types';
+import type { RateLimitStore } from "./types";
 
 let globalStore: RateLimitStore | null = null;
 

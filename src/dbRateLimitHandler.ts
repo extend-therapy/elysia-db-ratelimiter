@@ -38,9 +38,7 @@ export const dbRateLimitHandler = (options: DBRLOptions) => {
     };
 
     if (options.routes) {
-      const match = options.routes.find((r) =>
-        pathMatches(typeof r === "string" ? r : r.path),
-      );
+      const match = options.routes.find((r) => pathMatches(typeof r === "string" ? r : r.path));
       if (match) useKeyOf(typeof match === "string" ? match : match.path);
       if (!match) {
         if (options.whitelistMode) {
