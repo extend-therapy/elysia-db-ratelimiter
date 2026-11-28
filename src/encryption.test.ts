@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import {
-  dbRateLimitHash,
-  isValidBase64,
-  processCookieValue,
-  resetKey,
-} from "./dbRateLimitEncrypt";
+import { dbRateLimitHash, isValidBase64, processCookieValue, resetKey } from "./dbRateLimitEncrypt";
 
 describe("dbRateLimitEncrypt", () => {
   beforeEach(() => {

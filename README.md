@@ -23,16 +23,18 @@ bun add @extend-therapy/elysia-db-ratelimiter
 By default, the plugin uses an in-memory SQLite database.
 
 ```typescript
-import { Elysia } from 'elysia';
-import { dbRateLimiter } from '@extend-therapy/elysia-db-ratelimiter';
+import { Elysia } from "elysia";
+import { dbRateLimiter } from "@extend-therapy/elysia-db-ratelimiter";
 
 const app = new Elysia()
-    .use(dbRateLimiter({
-        limit: 20,
-        window: 60 * 1000 // 20 requests per minute
-    }))
-    .get('/', () => 'Hello Elysia')
-    .listen(3000);
+  .use(
+    dbRateLimiter({
+      limit: 20,
+      window: 60 * 1000, // 20 requests per minute
+    }),
+  )
+  .get("/", () => "Hello Elysia")
+  .listen(3000);
 ```
 
 ### Using Redis
@@ -40,43 +42,45 @@ const app = new Elysia()
 Inject your Redis client directly into the options. Or use a global redis client for all instances of dbRateLimiter.
 
 ```typescript
-import { Elysia } from 'elysia';
-import { dbRateLimiter } from '@extend-therapy/elysia-db-ratelimiter';
+import { Elysia } from "elysia";
+import { dbRateLimiter } from "@extend-therapy/elysia-db-ratelimiter";
 
 const redis = Bun.redis();
 
 const app = new Elysia()
-    .use(dbRateLimiter({
-        backingDb: 'redis',
-        redisClient: redis,
-        limit: 100,
-        window: 60 * 1000
-    }))
-    .listen(3000);
+  .use(
+    dbRateLimiter({
+      backingDb: "redis",
+      redisClient: redis,
+      limit: 100,
+      window: 60 * 1000,
+    }),
+  )
+  .listen(3000);
 ```
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `limit` | `number` | `10` | Max requests allowed per window. |
-| `window` | `number` | `60000` | Window duration in milliseconds. |
-| `backingDb` | `'redis' \| 'sqlite' \| 'auto'` | `'sqlite'` | Storage backend. `'auto'` prefers Redis if client is provided. |
-| `redisClient` | `Bun.RedisClient` | `undefined` | Required if `backingDb` is `'redis'`. |
-| `dbPath` | `string` | `':memory:'` | Path for SQLite file (ignored for Redis). |
-| `methods` | `DBRLMethod[]` | `['POST', 'PUT', ...]` | HTTP methods to rate limit. **Note: GET is excluded by default.** |
-| `pattern` | `DBRLPattern` | `'IPFullRoute'` | Strategy for identifying unique request buckets. |
-| `whitelistMode` | `boolean` | `false` | If `true`, only routes in `routes` are limited. If `false`, all routes are limited (even if no `limit`, no `window`, and no `routes` are specified). |
-| `as` | `'plugin' \| 'global'` | `'plugin'` | Plugin scope. |
-| `routes` | `(string \| PathConfig)[]` | `undefined` | Whitelist of routes to limit. Supports per-route overrides. |
-| `failOpen` | `boolean` | `true` | If `true`, allows requests if the database fails. |
-| `shouldLog` | `boolean` | `true` (prod) | Whether to log rate limit events via Pino. |
-| `status` | `number` | `429` | HTTP status code on limit exceed. |
-| `message` | `string` | `'Too many requests'` | Response body on limit exceed. |
-| `seed` | `string` | `undefined` | Optional seed for ID generation. |
-| `loggerOptions` | `LoggerOptions` | `undefined` | Custom Pino logger configuration. |
-| `cookieObfuscation` | `'aes-gcm' \| 'hash' \| 'none'` | `'aes-gcm'` | Cookie value obfuscation strategy. |
-| `alwaysCheckCookieValue` | `boolean` | `false` (except `none`) | Verifies cookie matches IP. Transfers count if mismatch. |
+| Option                   | Type                            | Default                 | Description                                                                                                                                          |
+| :----------------------- | :------------------------------ | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `limit`                  | `number`                        | `10`                    | Max requests allowed per window.                                                                                                                     |
+| `window`                 | `number`                        | `60000`                 | Window duration in milliseconds.                                                                                                                     |
+| `backingDb`              | `'redis' \| 'sqlite' \| 'auto'` | `'sqlite'`              | Storage backend. `'auto'` prefers Redis if client is provided.                                                                                       |
+| `redisClient`            | `Bun.RedisClient`               | `undefined`             | Required if `backingDb` is `'redis'`.                                                                                                                |
+| `dbPath`                 | `string`                        | `':memory:'`            | Path for SQLite file (ignored for Redis).                                                                                                            |
+| `methods`                | `DBRLMethod[]`                  | `['POST', 'PUT', ...]`  | HTTP methods to rate limit. **Note: GET is excluded by default.**                                                                                    |
+| `pattern`                | `DBRLPattern`                   | `'IPFullRoute'`         | Strategy for identifying unique request buckets.                                                                                                     |
+| `whitelistMode`          | `boolean`                       | `false`                 | If `true`, only routes in `routes` are limited. If `false`, all routes are limited (even if no `limit`, no `window`, and no `routes` are specified). |
+| `as`                     | `'plugin' \| 'global'`          | `'plugin'`              | Plugin scope.                                                                                                                                        |
+| `routes`                 | `(string \| PathConfig)[]`      | `undefined`             | Whitelist of routes to limit. Supports per-route overrides.                                                                                          |
+| `failOpen`               | `boolean`                       | `true`                  | If `true`, allows requests if the database fails.                                                                                                    |
+| `shouldLog`              | `boolean`                       | `true` (prod)           | Whether to log rate limit events via Pino.                                                                                                           |
+| `status`                 | `number`                        | `429`                   | HTTP status code on limit exceed.                                                                                                                    |
+| `message`                | `string`                        | `'Too many requests'`   | Response body on limit exceed.                                                                                                                       |
+| `seed`                   | `string`                        | `undefined`             | Optional seed for ID generation.                                                                                                                     |
+| `loggerOptions`          | `LoggerOptions`                 | `undefined`             | Custom Pino logger configuration.                                                                                                                    |
+| `cookieObfuscation`      | `'aes-gcm' \| 'hash' \| 'none'` | `'aes-gcm'`             | Cookie value obfuscation strategy.                                                                                                                   |
+| `alwaysCheckCookieValue` | `boolean`                       | `false` (except `none`) | Verifies cookie matches IP. Transfers count if mismatch.                                                                                             |
 
 ## IP Privacy & Cookie Obfuscation
 
@@ -84,20 +88,22 @@ The plugin uses a cookie-based identification system to track rate limits. To pr
 
 ### Obfuscation Strategies
 
-| Strategy | Description | Use Case |
-| :--- | :--- | :--- |
-| `aes-gcm` (Default) | AES-256-GCM encryption. Reversible and most secure. | Production (recommended) |
-| `hash` | SHA-256 hashing. One-way function, cannot retrieve original value. | When you don't need to recover the original IP |
-| `none` | No obfuscation. Plaintext storage. | Development/testing only |
+| Strategy            | Description                                                        | Use Case                                       |
+| :------------------ | :----------------------------------------------------------------- | :--------------------------------------------- |
+| `aes-gcm` (Default) | AES-256-GCM encryption. Reversible and most secure.                | Production (recommended)                       |
+| `hash`              | SHA-256 hashing. One-way function, cannot retrieve original value. | When you don't need to recover the original IP |
+| `none`              | No obfuscation. Plaintext storage.                                 | Development/testing only                       |
 
 ### Configuration of Cookie Obfuscation
 
 ```typescript
-app.use(dbRateLimiter({
-    cookieObfuscation: 'hash', // Use hashing instead of encryption
+app.use(
+  dbRateLimiter({
+    cookieObfuscation: "hash", // Use hashing instead of encryption
     limit: 100,
-    window: 60 * 1000
-}));
+    window: 60 * 1000,
+  }),
+);
 ```
 
 ### Cookie Verification (`alwaysCheckCookieValue`)
@@ -111,12 +117,14 @@ When enabled, the plugin verifies that the cookie value matches the current IP a
 3. The user continues with their existing count (not reset to zero)
 
 ```typescript
-app.use(dbRateLimiter({
-    cookieObfuscation: 'none',
+app.use(
+  dbRateLimiter({
+    cookieObfuscation: "none",
     alwaysCheckCookieValue: true, // Defaults to true for 'none' strategy
     limit: 100,
-    window: 60 * 1000
-}));
+    window: 60 * 1000,
+  }),
+);
 ```
 
 ### Environment Variables
@@ -143,19 +151,21 @@ The `pattern` option determines how the plugin tracks uniqueness:
 By default, all routes are rate-limited using the global settings. You can use the `routes` parameter to provide specific overrides. If you want to **only** rate limit the routes listed in `routes`, set `whitelistMode: true`.
 
 ```typescript
-app.use(dbRateLimiter({
+app.use(
+  dbRateLimiter({
     limit: 10,
     whitelistMode: true, // Only limit the routes below
     routes: [
-        '/public-api',                   // Uses global 10 req/min
-        { 
-            path: '/sensitive-data', 
-            limit: 2, 
-            window: 5000, 
-            pattern: 'IP' 
-        } // Strict limit
-    ]
-}));
+      "/public-api", // Uses global 10 req/min
+      {
+        path: "/sensitive-data",
+        limit: 2,
+        window: 5000,
+        pattern: "IP",
+      }, // Strict limit
+    ],
+  }),
+);
 ```
 
 ### Global vs Plugin scope
@@ -169,10 +179,10 @@ Two supported lines, mirroring how the Elysia ecosystem itself ships. The 2.0 li
 published as a **prerelease** because the Elysia it targets is itself a beta -- a plain `2.0.1`
 would resolve as stable for `@2` and misrepresent that:
 
-| dist-tag | version | Elysia |
-|---|---|---|
-| `latest` | `0.1.x` | 1.4.x |
-| `next` | `2.0.x-beta.N` | 2.0.0-beta.x |
+| dist-tag | version        | Elysia       |
+| -------- | -------------- | ------------ |
+| `latest` | `0.1.x`        | 1.4.x        |
+| `next`   | `2.0.x-beta.N` | 2.0.0-beta.x |
 
 `npm i @extend-therapy/elysia-db-ratelimiter` gets the 1.4-compatible build;
 `@next` gets the 2.0 one.

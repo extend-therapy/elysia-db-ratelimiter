@@ -6,7 +6,7 @@ const kind = arg === "micro" ? "patch" : arg;
 
 if (!["major", "minor", "patch", "beta"].includes(kind)) {
   console.error(
-    `Invalid argument: ${arg}. Use major | minor | patch | beta (alias: micro -> patch).`
+    `Invalid argument: ${arg}. Use major | minor | patch | beta (alias: micro -> patch).`,
   );
   process.exit(1);
 }
@@ -16,7 +16,7 @@ if (!["major", "minor", "patch", "beta"].includes(kind)) {
 const branch = (await $`git rev-parse --abbrev-ref HEAD`.text()).trim();
 if (branch !== "main") {
   console.error(
-    `Releases are cut from main; currently on ${branch === "HEAD" ? "a detached HEAD" : branch}.`
+    `Releases are cut from main; currently on ${branch === "HEAD" ? "a detached HEAD" : branch}.`,
   );
   process.exit(1);
 }
@@ -25,9 +25,7 @@ const status = (await $`git status --porcelain`.text())
   .split("\n")
   .filter((line) => line && line.slice(3) !== "package.json");
 if (status.length > 0) {
-  console.error(
-    "Working tree is not clean (besides package.json). Commit or stash first."
-  );
+  console.error("Working tree is not clean (besides package.json). Commit or stash first.");
   console.error(status.join("\n"));
   process.exit(1);
 }
@@ -49,8 +47,7 @@ const parse = (value: string): Semver | null => {
     : null;
 };
 
-const format = (v: Semver) =>
-  `${v[0]}.${v[1]}.${v[2]}` + (v[3] === null ? "" : `-beta.${v[3]}`);
+const format = (v: Semver) => `${v[0]}.${v[1]}.${v[2]}` + (v[3] === null ? "" : `-beta.${v[3]}`);
 
 const compare = (a: Semver, b: Semver) => {
   const core = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
@@ -92,7 +89,7 @@ for (const tag of tagVersions) if (compare(tag, base) > 0) base = tag;
 
 if (compare(base, pkgVersion) !== 0) {
   console.warn(
-    `package.json (${pkg.version}) is behind tag v${format(base)}; bumping from the tag.`
+    `package.json (${pkg.version}) is behind tag v${format(base)}; bumping from the tag.`,
   );
 }
 
@@ -109,7 +106,7 @@ const encodedName = pkg.name.replace("/", "%2F");
 
 if (process.env.ALLOW_UNPUBLISHED === "1") {
   console.warn(
-    `ALLOW_UNPUBLISHED=1: not checking whether ${pkg.name}@${baseVersion} was published.`
+    `ALLOW_UNPUBLISHED=1: not checking whether ${pkg.name}@${baseVersion} was published.`,
   );
 } else {
   let published: boolean;
@@ -127,7 +124,7 @@ if (process.env.ALLOW_UNPUBLISHED === "1") {
       });
       if (pkgResponse.status === 404) {
         console.warn(
-          `${pkg.name} has never been published; treating ${baseVersion} as a first release.`
+          `${pkg.name} has never been published; treating ${baseVersion} as a first release.`,
         );
         published = true;
       } else {
@@ -138,7 +135,7 @@ if (process.env.ALLOW_UNPUBLISHED === "1") {
     }
   } catch (e) {
     console.error(
-      `Could not reach ${registry} to confirm ${pkg.name}@${baseVersion} was published.`
+      `Could not reach ${registry} to confirm ${pkg.name}@${baseVersion} was published.`,
     );
     console.error(e instanceof Error ? e.message : String(e));
     console.error("Re-run with ALLOW_UNPUBLISHED=1 to bump without checking.");
@@ -150,7 +147,7 @@ if (process.env.ALLOW_UNPUBLISHED === "1") {
       `${pkg.name}@${baseVersion} is tagged but was never published; bumping now would orphan it.\n` +
         `Publish it from main, then re-run this:\n` +
         `  gh workflow run publish.yml --ref main\n` +
-        `To abandon ${baseVersion} and bump anyway, re-run with ALLOW_UNPUBLISHED=1.`
+        `To abandon ${baseVersion} and bump anyway, re-run with ALLOW_UNPUBLISHED=1.`,
     );
     process.exit(1);
   }
@@ -173,8 +170,7 @@ const next =
           : `${major}.${minor}.${patch}`;
 
 const tagExists =
-  (await $`git rev-parse -q --verify ${`refs/tags/v${next}`}`.quiet().nothrow())
-    .exitCode === 0;
+  (await $`git rev-parse -q --verify ${`refs/tags/v${next}`}`.quiet().nothrow()).exitCode === 0;
 if (tagExists) {
   console.error(`Tag v${next} already exists.`);
   process.exit(1);
@@ -196,7 +192,7 @@ try {
 } catch (e) {
   console.error(
     `Tag v${next} created locally but the push failed. Push manually with:\n` +
-      `  git push && git push origin v${next}`
+      `  git push && git push origin v${next}`,
   );
   console.error(e instanceof Error ? e.message : String(e));
   process.exit(1);

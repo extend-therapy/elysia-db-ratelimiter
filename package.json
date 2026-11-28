@@ -1,34 +1,12 @@
 {
   "name": "@extend-therapy/elysia-db-ratelimiter",
+  "version": "2.0.1-beta.3",
+  "private": false,
+  "license": "MIT",
+  "author": "Eli Selkin <eli@extendtherapy.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/extend-therapy/elysia-db-ratelimiter.git"
-  },
-  "private": false,
-  "type": "module",
-  "version": "2.0.1-beta.3",
-  "author": "Eli Selkin <eli@extendtherapy.com>",
-  "license": "MIT",
-  "main": "dist/index.js",
-  "types": "dist/types/index.d.ts",
-  "devDependencies": {
-    "@types/bun": "^1.4.0",
-    "elysia": "2.0.0-rc.0",
-    "elysia-ip": "2.0.0",
-    "pino": "^10.3.1",
-    "typescript": "^7.0.2"
-  },
-  "scripts": {
-    "build": "rm -rf dist || true && bunx tsc",
-    "test": "bun test ./src",
-    "prepublishOnly": "bun run build",
-    "up": "bun run scripts/bump.ts",
-    "pub": "op run --env-file=.env.op -- bun publish"
-  },
-  "peerDependencies": {
-    "elysia": ">= 2.0.0-beta.30",
-    "elysia-ip": "^2.0.0",
-    "pino": "^10.3.1"
   },
   "files": [
     "dist/**/*",
@@ -38,6 +16,30 @@
     "LICENSE",
     "CHANGELOG.md"
   ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "scripts": {
+    "build": "rm -rf dist || true && bunx tsc",
+    "test": "bun test ./src",
+    "prepublishOnly": "bun run build",
+    "up": "bun run scripts/bump.ts",
+    "pub": "op run --env-file=.env.op -- bun publish",
+    "format": "oxfmt --write ."
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.0",
+    "elysia": "2.0.0-rc.0",
+    "elysia-ip": "2.0.0",
+    "oxfmt": "0.64.0",
+    "pino": "^10.3.1",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "elysia": ">= 2.0.0-beta.30",
+    "elysia-ip": "^2.0.0",
+    "pino": "^10.3.1"
+  },
   "engines": {
     "bun": ">=1.3.0"
   }
